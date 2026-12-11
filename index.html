@@ -79,8 +79,7 @@
   .sec { font-size: 11.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #b85e3e; margin: 26px 0 10px; }
   .scalebar { display: flex; gap: 6px; align-items: center; margin-top: 10px; }
   .scalebar span { font-size: 12.5px; color: #8b9184; font-weight: 600; margin-right: 2px; }
-  .scalebar button { border: 1px solid #ddd3bd; background: #fff; border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 700; cursor: pointer; color: #5d6a5f; }
-  .scalebar button.on { background: #173e31; color: #f6f2e9; border-color: #173e31; }
+  .scalebar select { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23173e31' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center; border: 1px solid #ddd3bd; border-radius: 999px; padding: 6px 32px 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; color: #173e31; }
   .ing { display: flex; gap: 11px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid #f0ead9; font-size: 15px; line-height: 1.45; cursor: pointer; }
   .ing .box { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #c9bfa4; flex: none; margin-top: 1px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff; }
   .ing.done span { color: #a8ad9f; text-decoration: line-through; }
@@ -211,7 +210,7 @@ function openSheet(r) {
   let h = '<div class="sheet-bg" id="sbg"></div><div class="sheet"><button class="x" id="sx">✕</button><h2>' + esc(r.title) + '</h2><div class="m">by <button id="cre">' + esc(r.creator) + '</button> · ' + esc(r.cat) + (r.tags ? ' · ' + esc(r.tags) : '') + '</div><div class="d">' + fmtAdded(r) + '</div>' + badges(r);
   h += '<div class="actions">' + (r.url ? '<a class="btn primary" href="' + r.url + '" target="_blank" rel="noopener">▶ Watch the reel</a>' : '') + (r.full ? '<button class="btn primary" id="cookBtn">👨‍🍳 Cook mode</button>' : '') + '<button class="btn ghost" id="favBtn">' + (S.favs.includes(k) ? '★ Saved' : '☆ Save') + '</button></div>';
   if (r.full) {
-    h += '<div class="scalebar"><span>Servings:</span>' + [.5, 1, 2, 3].map(f => '<button data-f="' + f + '"' + (f === 1 ? ' class="on"' : '') + '>' + (f === .5 ? '½×' : f + '×') + '</button>').join('') + '</div>';
+    h += '<div class="scalebar"><span>Servings:</span><select id="scaleSel">' + [.5, 1, 2, 3].map(f => '<option value="' + f + '"' + (f === 1 ? ' selected' : '') + '>' + (f === .5 ? '½×' : f + '×') + '</option>').join('') + '</select></div>';
     h += '<div class="sec">Ingredients — tap to check off</div><div id="ingList">' + r.ingredients.map(i => '<div class="ing"><div class="box"></div><span>' + esc(i) + '</span></div>').join('') + '</div>';
     h += '<div class="sec">Method</div>' + r.method.map((s, i) => '<div class="step"><div class="no">' + (i + 1) + '</div><div>' + esc(s) + timerBtn(s) + '</div></div>').join('');
   } else if (r.desc) h += '<div class="sec">About</div><div class="desc">' + esc(r.desc) + '</div>';
@@ -228,7 +227,7 @@ function openSheet(r) {
   if (r.full) {
     const armIng = () => document.querySelectorAll('.ing').forEach(el => el.onclick = () => { el.classList.toggle('done'); el.querySelector('.box').textContent = el.classList.contains('done') ? '✓' : ''; });
     armIng();
-    document.querySelectorAll('.scalebar button').forEach(b => b.onclick = () => { scaleF = parseFloat(b.dataset.f); document.querySelectorAll('.scalebar button').forEach(x => x.classList.toggle('on', x === b)); $('ingList').innerHTML = r.ingredients.map(i => '<div class="ing"><div class="box"></div><span>' + esc(scaleLine(i, scaleF)) + '</span></div>').join(''); armIng(); });
+    $('scaleSel').onchange = () => { scaleF = parseFloat($('scaleSel').value); $('ingList').innerHTML = r.ingredients.map(i => '<div class="ing"><div class="box"></div><span>' + esc(scaleLine(i, scaleF)) + '</span></div>').join(''); armIng(); };
     $('cookBtn').onclick = () => startCook(r);
     armTimers(document.querySelector('.sheet'));
   }
